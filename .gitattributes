@@ -1,5 +1,6 @@
 * text=auto eol=lf
-*.bat text eol=crlf
 *.ps1 text eol=crlf
-pack/instructions.txt text eol=crlf
+# stored with CRLF as they are, so raw downloads keep them too
+*.bat -text
+pack/instructions.txt -text
 LICENSE text
