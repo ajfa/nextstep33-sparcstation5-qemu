@@ -25,7 +25,9 @@ if ($Cd -or $FromCd) {
 }
 if ($FromCd) { $a += @('-boot','order=d') } else { $a += @('-boot','order=c') }
 if ($Extra) { $a += $Extra }
+# Start-Process joins the arguments without quoting them: quote those with spaces
+$line = ($a | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) -join ' '
 $p = Start-Process "$q\bin\qemu-system-sparc.exe" -WorkingDirectory $work -WindowStyle Hidden -PassThru `
-  -ArgumentList ([string[]]$a) -RedirectStandardError "$work\qemu.err" -RedirectStandardOutput "$work\qemu.out"
+  -ArgumentList $line -RedirectStandardError "$work\qemu.err" -RedirectStandardOutput "$work\qemu.out"
 $p.Id | Set-Content -Encoding ascii "$work\qemu.pid"
 "qemu $($p.Id)"
