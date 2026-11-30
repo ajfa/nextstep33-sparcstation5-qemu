@@ -1,0 +1,58 @@
+Changes made inside NEXTSTEP 3.3 after the install
+==================================================
+
+Typed in Terminal.app (NextApps), logged in as "me", after "su" (root
+has no password on a fresh install).
+
+1. Stop waiting for BOOTP on every start
+---------------------------------------
+A fresh install leaves /etc/hostconfig on -AUTOMATIC-, and every boot
+stops at
+
+    No response from network configuration server.
+    Type Control-C to start up computer without a network connection.
+
+The original file is kept as /etc/hostconfig.orig:
+
+    cp -p /etc/hostconfig /etc/hostconfig.orig
+    sed -e 's/^HOSTNAME=.*/HOSTNAME=nextstep/' \
+        -e 's/^INETADDR=.*/INETADDR=10.0.2.15/' \
+        -e 's/^ROUTER=.*/ROUTER=-NO-/' \
+        -e 's/^IPNETMASK=.*/IPNETMASK=255.255.255.0/' \
+        -e 's/^TIME=.*/TIME=-NO-/' \
+        /etc/hostconfig.orig > /etc/hostconfig
+
+(typed as one line; csh has no line continuation inside the quotes)
+
+Result:
+
+    HOSTNAME=nextstep
+    INETADDR=10.0.2.15
+    ROUTER=-NO-
+    IPNETMASK=255.255.255.0
+    IPBROADCAST=-AUTOMATIC-
+    NETMASTER=-NO-
+    YPDOMAIN=-NO-
+    TIME=-NO-
+
+2. Stop searching for a parent NetInfo server
+---------------------------------------------
+With a fixed address the next boot stops at
+
+    Still searching for parent network administration (NetInfo) server.
+    Please wait, or press 'c' to continue without network user accounts.
+
+because the local domain's broadcasthost entry points at a parent
+domain:
+
+    niutil -read . /machines/broadcasthost
+    name: broadcasthost
+    ip_address: 255.255.255.255
+    serves: ../network
+
+Remove that property:
+
+    niutil -destroyprop . /machines/broadcasthost serves
+    sync
+
+After both changes the system boots to Workspace with no key presses.

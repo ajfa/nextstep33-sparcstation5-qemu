@@ -1,0 +1,193 @@
+NeXTSTEP 3.3 on a Sun SPARCstation 5
+====================================
+
+What it is
+----------
+NeXTSTEP 3.3 is the system of NeXT, the company Steve Jobs ran between
+his two times at Apple: Unix (Mach + BSD) with a graphical desktop in
+Display PostScript. This is the SPARC edition, which ran on Sun
+workstations. The kernel it boots was built on 14 February 1995
+("NeXT Mach 3.3: Tue Feb 14 21:04:17 PST 1995", as the kernel itself
+says when it starts).
+
+It was installed from the original "NEXTSTEP_3.3risc" CD (the HP and
+Sun CD) with every package: the system, the languages, the demos, the
+documentation, the Webster dictionary and the developer tools.
+
+The emulated machine is a SPARCstation 5 (microSPARC-II CPU, 64 MB,
+1024 x 768 display with 256 colors) in a build of QEMU with fixes for
+NeXTSTEP (the openstep-qemu project, see below).
+
+Everything is inside this folder. Nothing needs to be installed.
+
+
+How to start it
+---------------
+1. Double-click start-nextstep.bat.
+
+2. TWO windows open:
+   - a black command window titled
+     "NeXTSTEP 3.3 - SPARCstation 5 (do not close this window)";
+   - the machine's window, 1024 x 768, titled
+     "NeXTSTEP 3.3 - SPARCstation 5".
+   DO NOT TYPE ANYTHING until the desktop appears.
+
+3. The machine's window shows, in this order (times measured from the
+   double-click):
+
+   a) A yellow screen with black text (the machine's ROM):
+
+        Welcome to OpenBIOS v1.1 built on Oct 21 2026 03:43
+        Trying disk:a...
+        Trying disk...
+
+   b) Between 25 and 40 seconds, on the same yellow screen:
+
+        NEXTSTEP will start up in 10 seconds, or you can:
+          Type -v and press Return to start up NEXTSTEP with diagnostic messages
+          Type ? and press Return to learn about advanced startup options
+          Type any other character to stop NEXTSTEP from starting up automatically
+
+        boot:
+
+      DO NOT TYPE ANYTHING: it goes on by itself after 10 seconds.
+
+   c) At about 45 seconds, a gray screen with a "NEXTSTEP" box in the
+      middle that says "Loading NEXTSTEP", "Reading NEXTSTEP
+      configuration", "Starting NEXTSTEP", "Checking disk"... with a
+      progress bar. "initsyms:" stays written in black at the top left;
+      it does not matter.
+
+   d) At about 95 seconds the screen is plain gray for a few seconds.
+
+   e) At about 105 seconds (1 minute 45) the NeXTSTEP desktop appears:
+      the "Workspace" menu at the top left, the "File Viewer" window in
+      the middle with your folder "me", and the column of icons on the
+      right (the Dock) with the NeXT cube at the top.
+
+   It logs in by itself as the user "me". There is no password.
+
+
+Messages that look like errors and ARE NOT
+------------------------------------------
+  In the black window:
+
+    qemu-system-sparc.exe: warning: nic lance.0 has no peer
+
+      NOT AN ERROR. The SPARCstation has a built-in network card and the
+      pack leaves it connected to nothing. It appears on every start.
+
+  The date:
+
+      The Dock clock says Wednesday 15 February (1995). This NeXTSTEP
+      does not accept the 2026 date the machine gives it, discards it
+      and keeps the last date it saved. It does not affect anything.
+
+
+Mouse and keyboard
+------------------
+- Click inside the machine's window to use the mouse in NeXTSTEP.
+  From then on the pointer stays caught in the window. To release it
+  press Ctrl+Alt+G (all three together). That is QEMU's key
+  combination; it was not tested, because the tests ran without a
+  window.
+- The NeXTSTEP keyboard is US English: letters and numbers are where
+  they always are, but with other keyboard layouts some symbols
+  (/ - : " and others) come from a different key than the one printed.
+- Everything works with the mouse: the menus at the top left and
+  double-clicks on icons. Shortcuts with the NeXT Command key were not
+  tested.
+
+
+Things to try
+-------------
+In the File Viewer window, double-click:
+
+   NextApps   the applications: Edit (word processor), Mail, Preview,
+              Terminal, Webster (dictionary), Librarian...
+   Demos      demos: Chess (3D chess, tested), Billiards, BoinkOut,
+              Mandelbrot, Molecule...
+
+In the File Viewer the computer is called "nextstep".
+
+Terminal (in NextApps) opens a Unix shell. To become root type: su
+(no password).
+
+
+How to shut it down (IMPORTANT, so the disk is not damaged)
+-----------------------------------------------------------
+1. Quit the programs you have open (each one has "Quit" at the bottom
+   of its menu).
+
+2. Click on the desktop or on the File Viewer window so that the menu
+   at the top left says "Workspace".
+
+3. In that menu click "Log Out" (the last line).
+
+4. A "Log Out" box asks "Do you really want to log out?" with three
+   buttons: Cancel, Power Off and Log Out.
+   Click: Power Off
+
+5. The gray "NEXTSTEP" box says:
+
+      Please wait until it's safe
+      to turn off the computer.
+
+   Wait. After 15 to 20 seconds (measured) it changes to:
+
+      System shutdown.
+      It's safe to turn off the computer.
+
+6. Now close the machine's window with the X in its corner.
+   The black window closes by itself.
+
+"System shutdown" IS NOT AN ERROR: it is the normal shutdown. The
+machine does not switch itself off; you close the window.
+
+
+If it hangs
+-----------
+1. Close the machine's window with the X.
+2. Start again with start-nextstep.bat. NeXTSTEP checks the disk by
+   itself when it starts ("Checking disk").
+
+If it still does not reach the desktop, restore the disk (below).
+
+
+How to restore the clean disk
+-----------------------------
+The disk folder has a backup copy: nextstep.7z.
+1. Close the machine's window.
+2. Delete disk\nextstep.raw.
+3. Open disk\nextstep.7z with 7-Zip and extract nextstep.raw into the
+   same disk folder.
+The disk is back as it was delivered.
+
+
+What is in the folder
+---------------------
+   start-nextstep.bat    the launcher
+   qemu\                 QEMU 11.1.1 for Windows with the openstep-qemu
+                         fixes (see below)
+   qemu\share\           the ROM (fixed OpenBIOS) and the video ROM
+   qemu\licenses\        QEMU and OpenBIOS licenses
+   qemu\BUILD.json       exact version and patches of that build
+   disk\nextstep.raw     the 2 GB disk (about 400 MB used)
+   disk\nextstep.7z      backup of the disk
+
+
+What was fixed so it runs
+-------------------------
+Plain QEMU hangs while installing NeXTSTEP on SPARC. This pack uses
+the Windows build of the openstep-qemu project
+(github.com/ostrich/openstep-qemu, version 11.1.1-44cbe18), which fixes
+the SCSI controller, the video card, the memory handling of the
+microSPARC-II processor and the ROM.
+
+Also:
+- start-nextstep.bat has the option "-icount shift=0,sleep=off":
+  without it NeXTSTEP sometimes hangs while looking for the disk at
+  startup (seen happening).
+- On the disk: computer name "nextstep" and a fixed network address,
+  so it does not wait for a network server on every start (before,
+  Ctrl-C and then "c" had to be pressed).
