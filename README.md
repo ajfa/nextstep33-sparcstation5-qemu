@@ -112,3 +112,7 @@ physical keyboard, and the Command-key shortcuts.
 ## License
 
 GPL-2.0, the license of QEMU. See `LICENSE` and `NOTICE.md`.
+
+## AI assistance
+
+Written with the help of Claude (Anthropic).
